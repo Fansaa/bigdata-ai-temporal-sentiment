@@ -1,0 +1,51 @@
+# Nilai bawaan seluruh proyek.
+# Pengaturan khusus satu komputer ditulis di configs/local.toml, contohnya ada di configs/local.example.toml.
+
+[paths]
+data_root = "data"
+output_root = "outputs"
+
+[spark]
+cores = "*"
+driver_memory = "6g"
+shuffle_partitions = 32
+java_home = ""              # kosong berarti dicari sendiri
+hadoop_home = ""
+
+# Tahun latih tiap model, awal dan akhir ikut dihitung. Nama periode diambil dari tahun terakhirnya.
+[periods]
+p2013 = [2011, 2013]
+p2017 = [2015, 2017]
+p2021 = [2019, 2021]
+
+[sampling]
+seed = 2026
+last_year = 2023
+train_per_label = 50000     # jumlah ulasan latih per label, sama untuk kedua model
+test_per_label = 5000       # batas ulasan uji per label di setiap sel
+val_per_label = 2000
+unseen_products = 10        # persen produk yang disisihkan dari data latih
+val_reviews = 5             # persen ulasan untuk validasi
+base_reviews = 10           # persen ulasan untuk patokan di masa yang sama
+
+[baseline]
+vocabulary = 100000
+min_documents = 5
+max_iterations = 300
+tolerance = 1e-4
+regularization = [3e-7, 1e-6, 3e-6, 1e-5]
+
+[distilbert]
+model = "distilbert/distilbert-base-uncased"
+revision = "12040accade4e8a0f71eabdb258fecc2e7e948be"   # versi bobot awal di Hugging Face
+seeds = [0, 1, 2]
+max_tokens = 256
+epochs = 2
+batch_size = 16             # cukup untuk GPU 4 GB
+learning_rate = 2e-5
+weight_decay = 0.01
+warmup_fraction = 0.1
+eval_batch_size = 128
+
+[evaluation]
+bootstrap = 2000

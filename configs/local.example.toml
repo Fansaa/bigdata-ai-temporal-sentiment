@@ -1,0 +1,10 @@
+# Salin menjadi configs/local.toml, lalu ubah yang perlu saja. File local.toml tidak masuk Git.
+
+[paths]
+data_root = "D:/datasets/amazon-video-games"
+
+[spark]
+cores = "4"
+driver_memory = "4g"
+java_home = "C:/Program Files/Java/jdk-21"
+hadoop_home = "C:/hadoop"

@@ -1,0 +1,8 @@
+data/
+outputs/predictions/
+outputs/models/
+configs/local.toml
+__pycache__/
+.ipynb_checkpoints/
+.venv/
+.vscode/
