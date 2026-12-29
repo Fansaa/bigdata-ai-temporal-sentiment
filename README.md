@@ -18,6 +18,7 @@ The data is 4.6 million Amazon video game reviews, processed with Apache Spark. 
 notebooks/01_spark.ipynb         preprocessing, EDA, customer behavior, and Logistic Regression with Spark
 notebooks/02_distilbert.ipynb    DistilBERT fine-tuning on a GPU
 notebooks/03_hasil.ipynb         model comparison and conclusions
+notebooks/04_demo.ipynb          live Spark query and predictions with the saved models
 configs/base.toml                all settings
 src/temporal_sentiment/
   config.py                      reads the settings
@@ -75,15 +76,15 @@ Spark uses up to 6 GB of RAM. If that is too much for your machine, set `driver_
    python scripts/download_data.py
    ```
 
-2. Run the three notebooks. The results are saved in the notebook files.
+2. Run all notebooks. The results are saved in the notebook files.
 
    ```powershell
    python scripts/run_notebooks.py
    ```
 
-   You can also open the notebooks one by one in VS Code or Jupyter, as long as you run them in the order 01, 02, 03.
+   You can also open the notebooks one by one in VS Code or Jupyter, as long as you run them in the order 01, 02, 03, 04.
 
-On the machine described under Installation, the full run took about 4 hours: 45 minutes for notebook 01, 196 minutes for notebook 02, and 4 minutes for notebook 03. Notebook 02 takes the longest because DistilBERT is trained 9 times. The pretrained DistilBERT weights (256 MB) are downloaded automatically on first use. If the process stops during this notebook, continue with `python scripts/run_notebooks.py 02 03`. Finished runs are skipped.
+On the machine described under Installation, the full run took about 4 hours: 45 minutes for notebook 01, 196 minutes for notebook 02, and 4 minutes for notebook 03. Notebook 04 is a short demo that loads the saved models and takes about 1 minute. Notebook 02 takes the longest because DistilBERT is trained 9 times. The pretrained DistilBERT weights (256 MB) are downloaded automatically on first use. If the process stops during this notebook, continue with `python scripts/run_notebooks.py 02 03 04`. Finished runs are skipped.
 
 The trained models are saved in `outputs/models`, so they can be used again without retraining. That folder and `outputs/predictions` are not in this repo because they are too large.
 
