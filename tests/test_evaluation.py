@@ -71,6 +71,20 @@ class DifferenceTest(unittest.TestCase):
         self.assertGreater(result["ci_low"], 0.05)
 
 
+class DeclineGapTest(unittest.TestCase):
+    def test_smaller_drop_is_positive(self):
+        # Turun dari 0,95 ke 0,90 dibanding turun dari 0,90 ke 0,75, jadi selisihnya sekitar 0,10.
+        rng = np.random.default_rng(5)
+        label = np.tile([0, 1], 2000)
+        steady, weak = ([frame(label, np.where(rng.random(4000) < share, label, 1 - label).astype(float)) for share in shares]
+                        for shares in ((0.90, 0.95), (0.75, 0.90)))
+        result = evaluation.decline_gap(steady, weak, 500, 1)
+        drops = [evaluation.difference(last, base, 1)["difference"] for last, base in (steady, weak)]
+        self.assertAlmostEqual(result["difference"], drops[0] - drops[1])
+        self.assertGreater(result["ci_low"], 0.05)
+        self.assertLess(result["ci_high"], 0.15)
+
+
 class ScoreTableTest(unittest.TestCase):
     def setUp(self):
         self.rows = pd.DataFrame({"review_id": range(8), "label": [0, 1] * 4, "parent_asin": list("aabbccdd")})

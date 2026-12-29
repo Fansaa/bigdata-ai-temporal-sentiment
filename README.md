@@ -83,7 +83,7 @@ Spark uses up to 6 GB of RAM. If that is too much for your machine, set `driver_
 
    You can also open the notebooks one by one in VS Code or Jupyter, as long as you run them in the order 01, 02, 03.
 
-Notebook 02 takes the longest because DistilBERT is trained 9 times. The pretrained DistilBERT weights (256 MB) are downloaded automatically on first use. If the process stops during this notebook, continue with `python scripts/run_notebooks.py 02 03`. Finished runs are skipped.
+On the machine described under Installation, the full run took about 4 hours: 45 minutes for notebook 01, 196 minutes for notebook 02, and 4 minutes for notebook 03. Notebook 02 takes the longest because DistilBERT is trained 9 times. The pretrained DistilBERT weights (256 MB) are downloaded automatically on first use. If the process stops during this notebook, continue with `python scripts/run_notebooks.py 02 03`. Finished runs are skipped.
 
 The trained models are saved in `outputs/models`, so they can be used again without retraining. That folder and `outputs/predictions` are not in this repo because they are too large.
 
@@ -116,9 +116,44 @@ A product counts as known when it has at least one review in the training pool, 
 - Exact duplicates are removed. If the same user posts the same text more than once, the models only use the first one.
 - The regularization of Logistic Regression is chosen on validation data from the training period. The test data is only used for the final evaluation.
 
+## Results
+
+Macro F1 in percent. The first score is on reviews from the training years that were not used for training (`base_known`). The second is on 2023 reviews of all products (`year`). The change is in points, with its 95% confidence interval.
+
+| Model | Training years | Macro F1, training years | Macro F1, 2023 | Change (95% interval) |
+|---|---|---|---|---|
+| Logistic Regression | 2011 to 2013 | 92.84 | 91.94 | -0.90 (-1.68 to -0.09) |
+| Logistic Regression | 2015 to 2017 | 92.79 | 92.45 | -0.34 (-1.11 to +0.37) |
+| Logistic Regression | 2019 to 2021 | 93.63 | 93.07 | -0.56 (-1.31 to +0.17) |
+| DistilBERT | 2011 to 2013 | 95.19 | 94.76 | -0.43 (-1.02 to +0.16) |
+| DistilBERT | 2015 to 2017 | 95.09 | 95.00 | -0.09 (-0.66 to +0.48) |
+| DistilBERT | 2019 to 2021 | 95.75 | 95.28 | -0.47 (-0.98 to +0.06) |
+
+![Macro F1 per test year for Logistic Regression and DistilBERT, one line per training period](outputs/figures/performa_per_tahun.png)
+
+Each line is one training period, and the shaded areas are 95% confidence intervals. The first point of each line is the score on the training years.
+
+1. **Change over time.** Performance drops only slightly. The largest drop is 0.90 points after 10 years, and it is the only one whose interval does not include zero. In an extra test where Logistic Regression also reads the review titles, the 2011 to 2013 model does not drop (94.5% in its training years and 94.6% in 2023). Retraining still helps a little. On 2023 reviews, the 2019 to 2021 model beats the 2011 to 2013 model by 1.13 points for Logistic Regression and 0.52 points for DistilBERT.
+2. **New products or time.** The change looks more like an effect of time. The effect of unknown products has no clear direction, while the effect of time is negative in 11 of 12 comparisons, including on known products. Model age may not be the only reason, because the newest models also drop in 2022 and 2023. Reviews from those years may simply be harder.
+3. **DistilBERT or Logistic Regression.** DistilBERT is more accurate, with a macro F1 that is 2.1 to 2.9 points higher in every test year. It is not proven to hold up better over time. Its drops are smaller by 0.47 points (2011 to 2013), 0.25 points (2015 to 2017), and 0.09 points (2019 to 2021), but all three 95% intervals include zero.
+4. **Customer behavior.** The share of negative reviews rose from 17.5% in 2019 to 25.0% in 2022. The rise was largest among customers who wrote only one review, from 21.4% to 31.0%. Compared with 2011, reviews in 2023 are much shorter and talk more about devices and accessories than about the games themselves. Since 2014, new customers have also become less likely to write another review.
+
+The details are in `notebooks/03_hasil.ipynb`. The customer analysis is in `notebooks/01_spark.ipynb`.
+
+## Limitations
+
+- The data covers only the Video Games category and ends in September 2023. The results are about the effect of time distance, not about reviews today.
+- The labels come from star ratings, which do not always match the review text.
+- Prices and platform categories were recorded when the dataset was collected, not when the reviews were written.
+- The content of an Amazon product page can change, so a known product is not always the same item.
+- The products kept out of training are not newly released products, so they only give an estimate of the effect of new products.
+- The confidence intervals come from resampling products. They do not include the uncertainty from training.
+
 ## Reproducibility
 
 The training and test data are selected with a hash of the review ID, so the selection is the same on every run. The version of the pretrained DistilBERT weights is pinned in `configs/base.toml`. DistilBERT is trained with 3 seeds and the results are reported as averages, because GPU operations are not fully deterministic.
+
+Logistic Regression results can differ slightly when the Spark settings are different. The three main models were trained once with 4 cores and once with 16 cores. Validation macro F1 changed by about 0.05 points or less, and the same regularization was chosen each time.
 
 ## Dataset
 

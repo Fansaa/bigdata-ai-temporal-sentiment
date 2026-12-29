@@ -81,16 +81,29 @@ def cell_score(rows, repeats, seed):
             "recall_positive": float(positive), "reviews": len(rows), "products": len(products), "seeds": counted[1].shape[1]}
 
 
+def compare(groups, statistic, repeats, seed):
+    """Nilai statistic dari F1 macro tiap kelompok, dengan produk yang diambil ulang bersamaan untuk semua kelompok."""
+    products = pd.Index(pd.concat([rows["parent_asin"] for rows in groups]).unique())
+    counted = [count_by_product(rows, products) for rows in groups]
+    value, low, high = bootstrap(lambda drawn: statistic(*(mean_f1(part, drawn) for part in counted)), len(products), repeats, seed)
+    return {"difference": value, "ci_low": low, "ci_high": high}
+
+
 def difference(first, second, repeats, seed=0):
     """Selisih F1 macro, first dikurangi second.
 
     Produk diambil ulang untuk keduanya sekaligus. Jadi fungsi ini berlaku untuk dua model di ulasan yang sama,
     dan juga untuk dua kelompok ulasan yang sebagian produknya sama.
     """
-    products = pd.Index(pd.concat([first["parent_asin"], second["parent_asin"]]).unique())
-    one, two = (count_by_product(rows, products) for rows in (first, second))
-    value, low, high = bootstrap(lambda drawn: mean_f1(one, drawn) - mean_f1(two, drawn), len(products), repeats, seed)
-    return {"difference": value, "ci_low": low, "ci_high": high}
+    return compare((first, second), lambda one, two: one - two, repeats, seed)
+
+
+def decline_gap(first, second, repeats, seed=0):
+    """Selisih perubahan F1 macro dua model, first dikurangi second. Nilai positif berarti first turun lebih sedikit.
+
+    Tiap model berisi dua kelompok, yaitu ulasan tahun terakhir lalu ulasan dari masa training.
+    """
+    return compare((*first, *second), lambda last, base, other_last, other_base: (last - base) - (other_last - other_base), repeats, seed)
 
 
 def cell_rows(predictions, cells, rows, model, period, cell, year):
