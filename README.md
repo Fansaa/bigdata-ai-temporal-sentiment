@@ -1,4 +1,4 @@
-# Temporal Robustness of Sentiment Models on Amazon Video Game Reviews
+# Temporal Robustness of Sentiment Models on Amazon Video Game Reviews Using Apache Spark and DistilBERT
 
 Final project for the Big Data and AI course, Telkom University  
 Fathan Fardian Sanum (103012330106), class BS1IF-47-GAB01
